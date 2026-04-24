@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CL – Facebook Ads Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="layout">
+
+  <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">CL</div>
+        <div class="logo-text">Ads Dashboard</div>
+      </div>
+      <div class="logo-sub">Facebook · Weekly Report</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Report</div>
+      <div class="nav-item active" data-section="overview">
+        <span class="nav-icon">📊</span> Overview
+      </div>
+      <div class="nav-item" data-section="awareness">
+        <span class="nav-icon">📡</span> Reach &amp; Awareness
+      </div>
+      <div class="nav-item" data-section="campaigns">
+        <span class="nav-icon">🗂️</span> All Campaigns
+      </div>
+      <div class="nav-section-label" style="margin-top:12px;">Actions</div>
+      <div class="nav-item" data-section="alerts">
+        <span class="nav-icon">🚨</span> Alerts &amp; Actions
+        <span id="alertCount" style="margin-left:auto;background:var(--warning);color:#000;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;"></span>
+      </div>
+      <div class="nav-item" data-section="recommendations">
+        <span class="nav-icon">💡</span> Recommendations
+      </div>
+    </nav>
+
+    <div class="sidebar-footer" id="sidebarFooter">
+      Data source: Excel Upload<br>
+      Generated: <span id="footerDate"></span>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════ MAIN AREA ═══════════════════ -->
+  <div class="main-area">
+
+    <!-- HEADER -->
+    <header class="header">
+      <button class="hamburger" id="hamburger" aria-label="Toggle sidebar">☰</button>
+      <div class="header-title" id="headerTitle">Overview</div>
+      <div class="header-controls">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="searchInput" placeholder="Search campaigns…" />
+        </div>
+        <select class="header-select" id="typeFilter">
+          <option value="all">All Types</option>
+          <option value="awareness">Awareness</option>
+          <option value="lead_gen">Lead Gen</option>
+          <option value="traffic">Traffic</option>
+        </select>
+        <select class="header-select" id="weekSelect">
+          <option value="current">Current Week</option>
+          <option value="previous">Previous Week</option>
+        </select>
+        <div class="week-label-badge" id="weekLabel"></div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+      <!-- ══════════ OVERVIEW ══════════ -->
+      <section class="section active" id="section-overview">
+        <div class="section-header">
+          <div class="section-title">Weekly Overview</div>
+          <div class="section-subtitle" id="overviewSubtitle"></div>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- WEEKLY SUMMARY -->
+        <div class="summary-card" id="summaryCard">
+          <div class="summary-body">
+            <div class="summary-header" id="summaryHeader"></div>
+            <div class="summary-text" id="summaryText"></div>
+          </div>
+          <div class="summary-pills" id="summaryPills"></div>
+        </div>
+
+        <!-- CHARTS ROW 1 -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <div class="chart-card-title">CPM &amp; Link Clicks Trend</div>
+                <div class="chart-card-subtitle">Daily breakdown — current week</div>
+              </div>
+              <div class="chart-toggle-group">
+                <button class="chart-toggle-btn active" data-chart="cpm" data-target="cpmToggle">CPM</button>
+                <button class="chart-toggle-btn" data-chart="clicks" data-target="cpmToggle">Clicks</button>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="chartCPM" height="200"></canvas></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <div class="chart-card-title">Daily Spend</div>
+                <div class="chart-card-subtitle">Spend distribution across week</div>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="chartSpend" height="200"></canvas></div>
+          </div>
+        </div>
+
+        <!-- CHART ROW 2 — FULL WIDTH -->
+        <div class="chart-card chart-card-full" style="margin-bottom:24px;">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-card-title">Spend &amp; Reach — Week-on-Week</div>
+              <div class="chart-card-subtitle">Current week vs previous week comparison</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartWoW" height="140"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ══════════ REACH & AWARENESS ══════════ -->
+      <section class="section" id="section-awareness">
+        <div class="section-header">
+          <div class="section-title">Reach &amp; Awareness</div>
+          <div class="section-subtitle">Audience reach, CPM trends, and frequency analysis</div>
+        </div>
+
+        <div class="awareness-stats-grid" id="awarenessStats"></div>
+
+        <div class="charts-grid" style="margin-bottom:24px;">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <div class="chart-card-title">Reach &amp; Impressions</div>
+                <div class="chart-card-subtitle">Week-on-week comparison</div>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="chartReach" height="220"></canvas></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <div class="chart-card-title">CPM Trend</div>
+                <div class="chart-card-subtitle">Cost per 1,000 impressions</div>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="chartCPMTrend" height="220"></canvas></div>
+          </div>
+        </div>
+
+        <div class="chart-card chart-card-full">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-card-title">Daily Reach Distribution</div>
+              <div class="chart-card-subtitle">Unique Accounts Center accounts reached — current week</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartDailyReach" height="150"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ══════════ ALL CAMPAIGNS ══════════ -->
+      <section class="section" id="section-campaigns">
+        <div class="section-header">
+          <div class="section-title">All Campaigns</div>
+          <div class="section-subtitle">Campaign-level performance with WoW comparison</div>
+        </div>
+
+        <!-- CAMPAIGN CARDS -->
+        <div class="campaign-grid" id="campaignGrid"></div>
+
+        <!-- TABLE -->
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div style="font-size:14px;font-weight:600;color:var(--text-primary);">Campaign Table</div>
+            <select class="header-select" id="tableSortSelect">
+              <option value="">Sort by…</option>
+              <option value="spend">Spend</option>
+              <option value="reach">Reach</option>
+              <option value="impressions">Impressions</option>
+              <option value="cpm">CPM</option>
+              <option value="frequency">Frequency</option>
+              <option value="linkClicks">Link Clicks</option>
+            </select>
+            <div class="table-count" id="tableCount"></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-col="name">Campaign</th>
+                  <th data-col="type">Type</th>
+                  <th data-col="spend">Spend</th>
+                  <th data-col="impressions">Impressions</th>
+                  <th data-col="reach">Reach</th>
+                  <th data-col="frequency">Frequency</th>
+                  <th data-col="cpm">CPM</th>
+                  <th data-col="leads">Results</th>
+                  <th data-col="costPerResult">Cost/Result</th>
+                  <th data-col="delta">WoW Δ Spend</th>
+                </tr>
+              </thead>
+              <tbody id="campaignTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="tablePagination"></div>
+        </div>
+      </section>
+
+      <!-- ══════════ ALERTS ══════════ -->
+      <section class="section" id="section-alerts">
+        <div class="section-header">
+          <div class="section-title">Alerts &amp; Actions</div>
+          <div class="section-subtitle">Issues requiring attention this week</div>
+        </div>
+        <div class="alerts-grid" id="alertsGrid"></div>
+      </section>
+
+      <!-- ══════════ RECOMMENDATIONS ══════════ -->
+      <section class="section" id="section-recommendations">
+        <div class="section-header">
+          <div class="section-title">Recommendations</div>
+          <div class="section-subtitle">Prioritised action plan for next 7 days</div>
+        </div>
+        <div class="recs-grid" id="recsGrid"></div>
+      </section>
+
+    </main>
+  </div><!-- /main-area -->
+</div><!-- /layout -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
